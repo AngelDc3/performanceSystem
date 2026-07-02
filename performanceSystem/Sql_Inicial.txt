@@ -1,0 +1,74 @@
+CREATE TABLE Roles (
+    ID_Rol INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre_Rol VARCHAR(50) NOT NULL UNIQUE,
+    Descripcion VARCHAR(255) NULL
+);
+
+CREATE TABLE Estados_Tarea (
+    ID_Estado INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre_Estado VARCHAR(50) NOT NULL UNIQUE,
+    Orden INT NOT NULL
+);
+
+CREATE TABLE Categorias (
+    ID_Categoria INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre_Categoria VARCHAR(50) NOT NULL UNIQUE,
+    Color VARCHAR(20) NULL -- Almacena el nombre del color o código Hexadecimal (ej. #FF5733)
+);
+
+-- =================================================================
+-- 3. TABLAS DE NEGOCIO (ENTIDADES NÚCLEO)
+-- =================================================================
+
+CREATE TABLE Usuarios (
+    ID_Usuario INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre VARCHAR(50) NOT NULL,
+    Apellido VARCHAR(50) NOT NULL,
+    Correo VARCHAR(100) NOT NULL UNIQUE,
+    Contrasena VARCHAR(255) NOT NULL, -- Recomendable almacenar un hash en producción
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Activo', -- Activo o Inactivo
+    ID_Rol INT NOT NULL,
+    CONSTRAINT FK_Usuarios_Roles FOREIGN KEY (ID_Rol) REFERENCES Roles(ID_Rol)
+);
+
+CREATE TABLE Proyectos (
+    ID_Proyecto INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre_Proyecto VARCHAR(100) NOT NULL,
+    Descripcion VARCHAR(MAX) NULL,
+    Fecha_Inicio DATE NOT NULL,
+    Fecha_Entrega DATE NOT NULL,
+    Estado VARCHAR(20) NOT NULL DEFAULT 'En Curso'
+);
+
+CREATE TABLE Tareas (
+    ID_Tarea INT IDENTITY(1,1) PRIMARY KEY,
+    Titulo VARCHAR(100) NOT NULL,
+    Descripcion VARCHAR(MAX) NULL,
+    Prioridad VARCHAR(20) NOT NULL DEFAULT 'Media', -- Alta, Media, Baja
+    ID_Proyecto INT NOT NULL,
+    ID_UsuarioAsignado INT NOT NULL,
+    ID_Categoria INT NOT NULL,
+    ID_Estado INT NOT NULL,
+    CONSTRAINT FK_Tareas_Proyectos FOREIGN KEY (ID_Proyecto) REFERENCES Proyectos(ID_Proyecto),
+    CONSTRAINT FK_Tareas_Usuarios FOREIGN KEY (ID_UsuarioAsignado) REFERENCES Usuarios(ID_Usuario),
+    CONSTRAINT FK_Tareas_Categorias FOREIGN KEY (ID_Categoria) REFERENCES Categorias(ID_Categoria),
+    CONSTRAINT FK_Tareas_Estados FOREIGN KEY (ID_Estado) REFERENCES Estados_Tarea(ID_Estado)
+);
+
+-- =================================================================
+-- 4. TABLA TRANSACCIONAL (TIEMPOS Y EVIDENCIA GIT)
+-- =================================================================
+
+CREATE TABLE Registro_Aportes_Timesheet (
+    ID_Aporte INT IDENTITY(1,1) PRIMARY KEY,
+    Horas_Invertidas DECIMAL(5,2) NOT NULL, -- Permite valores como 2.50 horas
+    Tipo_Aporte VARCHAR(20) NOT NULL, -- 'Push' o 'Pull Request'
+    Enlace_Repo VARCHAR(255) NOT NULL, -- URL de GitHub o Hash del commit
+    Fecha_Aporte DATETIME NOT NULL DEFAULT GETDATE(), -- Registra día y hora exacta
+    Descripcion VARCHAR(MAX) NOT NULL,
+    ID_Tarea INT NOT NULL,
+    ID_Usuario INT NOT NULL,
+    CONSTRAINT FK_Timesheet_Tareas FOREIGN KEY (ID_Tarea) REFERENCES Tareas(ID_Tarea),
+    CONSTRAINT FK_Timesheet_Usuarios FOREIGN KEY (ID_Usuario) REFERENCES Usuarios(ID_Usuario)
+);
+GO
