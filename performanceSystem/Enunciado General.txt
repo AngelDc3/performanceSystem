@@ -1,0 +1,27 @@
+﻿Enunciado inicial
+Especificación del Proyecto: Sistema de Gestión de Trabajo en Equipo (TaskDash)
+1. Descripción General
+Desarrollar una aplicación de escritorio en C# utilizando Visual Studio Community y Windows Forms. El sistema tiene como objetivo administrar proyectos y tareas de un equipo de desarrollo, utilizando SQL Server como persistencia. El sistema implementa un control de tiempos tradicional (Timesheet) condicionado a la entrega de evidencias de código (Pushes o Pull Requests), e integra un Dashboard Visual interactivo utilizando el componente externo de investigación ScottPlot 5.
+2. Requerimientos de Arquitectura e Interfaz
+* Tecnología Core: C# (.NET) y SQL Server.
+* Control de Navegación: * Pantalla de Login independiente que valida credenciales en la base de datos.
+   * Formulario Principal con Menú Lateral y un panel contenedor central para cargar las secciones dinámicamente sin abrir múltiples ventanas.
+3. Módulo de Mantenimientos (6 CRUDs en SQL Server)
+El sistema debe permitir las operaciones de Crear, Leer, Actualizar y Eliminar (CRUD) en las siguientes tablas:
+1. Usuarios / Miembros: ID (PK), Nombre, Apellido, Correo, Contraseña, Estado (Activo/Inactivo).
+2. Roles o Cargos: ID (PK), Nombre del Rol (ej. Desarrollador, Tester), Descripción.
+3. Proyectos: ID (PK), Nombre del Proyecto, Descripción, Fecha de Inicio, Fecha de Entrega, Estado.
+4. Tareas (Core): ID (PK), Título, Descripción, ID_Proyecto (FK), ID_MiembroAsignado (FK), Prioridad.
+5. Categorías / Etiquetas: ID (PK), Nombre de la Categoría (ej. Bug, Feature), Color.
+6. Estados de Tarea: ID (PK), Nombre del Estado (ej. Por Hacer, En Revisión, Completado), Orden.
+4. Módulo de Operaciones Principales (Lógica de Negocio y Tiempos)
+El sistema procesa el flujo de trabajo mediante tres funciones transaccionales:
+* Op. 1: Registro de Timesheet con Evidencia Git (Historial de Aportes): Para registrar el avance diario en una tarea, el usuario debe llenar una hoja de tiempo que solicita obligatoriamente: Horas Invertidas, Tipo de Aporte (Push / Pull Request), Enlace/Hash del Repositorio (URL de GitHub o Commit Hash) y una Descripción. Al guardar, el sistema almacena el registro y actualiza el estado de la tarea a "En Revisión".
+* Op. 2: Balanceo de Carga de Trabajo (Update Masivo): Pantalla administrativa que permite consultar las tareas pendientes de un desarrollador saturado y reasignarlas masivamente mediante un comando UPDATE a otro miembro disponible en el mismo proyecto.
+* Op. 3: Cierre de Sprint / Reporte de Rendimiento: Consulta avanzada por rango de fechas y proyecto que calcula métricas de productividad: total de horas invertidas, cantidad de aportes Git realizados y promedio de horas por tarea.
+5. Componente Externo de Investigación: Dashboard Visual (ScottPlot 5)
+Implementación del control de usuario FormsPlot de la librería externa ScottPlot (v5.0.15) para transformar los datos de SQL Server en gráficos estadísticos de alto rendimiento.
+Gráficos Requeridos mediante la API de ScottPlot 5:
+1. Gráfico de Sectores / Pastel (Plot.Add.Pie): Distribución porcentual de los Tipos de Aportes en el proyecto (cuántos registros corresponden a Pushes directos vs. Pull Requests).
+2. Gráfico de Barras (Plot.Add.Bars): Métricas de Esfuerzo por Miembro, mostrando el total de horas reales acumuladas por cada usuario (utilizando arreglos numéricos extraídos con SUM y GROUP BY de SQL).
+3. Gráfico de Dispersión o Líneas (Plot.Add.Scatter): Evolución del Trabajo Semanal, que grafica la cantidad de aportes o commits subidos al sistema indexados cronológicamente por día.
